@@ -18,7 +18,9 @@ Also: scroll progress bar, sticky blurred navbar, fade-up text reveals over the 
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://cyberduo.lovable.app
+**Live app**: https://two-halves-lemon.vercel.app
+
+**Lovable preview**: https://cyberduo.lovable.app
 
 ## Build with Lovable
 
