@@ -38,3 +38,5 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+## Team Members
+1. Sagarjit Singh Batish
