@@ -4,6 +4,7 @@ import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { sceneState, COLORS } from "@/lib/scene-state";
+import { mapTexture } from "./textures";
 
 const THREAD_CURVE = new THREE.CatmullRomCurve3(
   [
@@ -57,34 +58,6 @@ function Particles({ count }: { count: number }) {
       <pointsMaterial color={new THREE.Color(COLORS.gold).multiplyScalar(1.6)} size={0.06} sizeAttenuation transparent opacity={0.85} toneMapped={false} depthWrite={false} />
     </points>
   );
-}
-
-function mapTexture(side: "left" | "right") {
-  const c = document.createElement("canvas");
-  c.width = 512; c.height = 640;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "#efe4d4"; g.fillRect(0, 0, 512, 640);
-  g.strokeStyle = "rgba(90,10,26,0.25)"; g.lineWidth = 1;
-  for (let i = 0; i < 640; i += 32) { g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); }
-  for (let i = 0; i < 512; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 640); g.stroke(); }
-  g.strokeStyle = "rgba(90,10,26,0.6)"; g.lineWidth = 3;
-  for (let k = 0; k < 5; k++) {
-    g.beginPath();
-    let x = 0, y = 80 + k * 120;
-    g.moveTo(x, y);
-    while (x < 512) { x += 40; y += Math.sin(x * 0.03 + k) * 18; g.lineTo(x, y); }
-    g.stroke();
-  }
-  g.strokeStyle = COLORS.crimson; g.lineWidth = 5; g.setLineDash([14, 10]);
-  g.beginPath();
-  if (side === "left") { g.moveTo(60, 560); g.bezierCurveTo(200, 420, 300, 380, 512, 320); }
-  else { g.moveTo(0, 320); g.bezierCurveTo(180, 260, 300, 180, 440, 90); }
-  g.stroke(); g.setLineDash([]);
-  g.fillStyle = COLORS.crimson;
-  g.beginPath(); g.arc(side === "left" ? 60 : 440, side === "left" ? 560 : 90, 12, 0, Math.PI * 2); g.fill();
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
 }
 
 function MapHalves() {

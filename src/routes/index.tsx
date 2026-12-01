@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { sceneState } from "@/lib/scene-state";
+import { PlayGame } from "@/components/play/PlayGame";
 
 const Scene = lazy(() => import("@/components/scene/Scene"));
 
@@ -156,11 +157,12 @@ function Index() {
           </div>
         </section>
 
-        <section id="play" className="flex min-h-svh items-center px-5">
-          <div className="mx-auto w-full max-w-3xl rounded-2xl border border-border/50 bg-card/60 p-10 text-center backdrop-blur-md md:p-16">
+        <section id="play" className="flex min-h-svh items-center px-5 py-24">
+          <div className="mx-auto w-full max-w-6xl rounded-2xl border border-border/50 bg-card/70 p-6 text-center backdrop-blur-md md:p-10">
             <p data-reveal className="mb-3 text-xs uppercase tracking-[0.35em] text-gold">Play</p>
-            <h2 data-reveal className="font-display text-4xl md:text-5xl">Your map is waiting.</h2>
-            <p data-reveal className="mt-4 text-muted-foreground">The interactive experience is coming soon.</p>
+            <h2 data-reveal className="font-display text-4xl md:text-5xl">Two halves of one treasure map.</h2>
+            <p data-reveal className="mx-auto mt-4 max-w-xl text-muted-foreground">Each of you sees only your half and your own clues. Talk it through, solve three puzzles together, and watch the halves meet.</p>
+            <div className="mt-10">{mounted && <PlayGame />}</div>
           </div>
         </section>
 
