@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- 3D: one fixed R3F Canvas (src/components/scene/Scene.tsx), lazy-loaded after mount; why: keeps SSR free of WebGL.
+- Scroll state flows GSAP ScrollTrigger -> plain `sceneState` object (src/lib/scene-state.ts) -> useFrame; why: no React re-renders per frame.
+- Low-quality mode (fewer particles, no bloom, no Lenis when reduced motion) for mobile/coarse pointer and prefers-reduced-motion; DPR capped at 2.
