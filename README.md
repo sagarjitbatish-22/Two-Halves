@@ -40,3 +40,4 @@ npm run dev
 ```
 ## Team Members
 1. Sagarjit Singh Batish
+2. Himesh Kumar Sehgal
