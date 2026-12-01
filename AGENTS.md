@@ -36,3 +36,5 @@ use the editor.
 - Play game: rules in src/lib/game/rules.ts (pure TS, tested in src/test/game-rules.test.ts); sync in src/hooks/useRoom.ts over one Realtime channel per room (presence = roster/roles, broadcast = solved puzzles), no DB tables; why: casual 2-player co-op needs no persistence.
 - The game uses its own small Canvas inside the Play card (exception to the single-canvas rule); why: it is an interactive widget, not scroll scenery.
 - Browser tests use reduced_motion="reduce" so Lenis doesn't fight Playwright scrolling.
+- Game timer/themes live in rules.ts (ROUND_SECONDS, THEMES); online rooms sync startedAt (earliest wins) and theme over broadcast; Demo Mode is local-only state reusing RoomView; why: one UI for both modes.
+- Sound is synthesized Web Audio (src/lib/game/sound.ts), off by default, only played after a user toggles it on.

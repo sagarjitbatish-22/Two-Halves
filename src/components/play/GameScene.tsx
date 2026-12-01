@@ -3,15 +3,15 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { COLORS } from "@/lib/scene-state";
 import { mapTexture } from "@/components/scene/textures";
-import { PUZZLES, type Role } from "@/lib/game/rules";
+import { PUZZLES, THEMES, type Role, type MapTheme, type ThemeId } from "@/lib/game/rules";
 
 const HALF_W = 2;
 const HALF_H = 2.5;
 const MEET = new THREE.Vector3(0, 0.05, 0.03);
-const crimsonGlow = new THREE.Color(COLORS.crimson).multiplyScalar(2.2);
-const goldGlow = new THREE.Color(COLORS.gold).multiplyScalar(2);
+const glow = (hex: string, k = 2.2) => new THREE.Color(hex).multiplyScalar(k);
+const goldGlow = glow(COLORS.gold, 2);
 
-function Marker({ pos, solved }: { pos: [number, number]; solved: boolean }) {
+function Marker({ pos, solved, theme }: { pos: [number, number]; solved: boolean; theme: MapTheme }) {
   const ref = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
     if (ref.current) ref.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 3) * 0.12);
@@ -19,20 +19,20 @@ function Marker({ pos, solved }: { pos: [number, number]; solved: boolean }) {
   return (
     <mesh ref={ref} position={[pos[0], pos[1], 0.05]}>
       <sphereGeometry args={[0.09, 16, 16]} />
-      <meshBasicMaterial color={solved ? goldGlow : crimsonGlow} toneMapped={false} />
+      <meshBasicMaterial color={glow(solved ? theme.solved : theme.marker, solved ? 2 : 1.6)} toneMapped={false} />
     </mesh>
   );
 }
 
-function Half({ role, solved, groupRef }: { role: Role; solved: number[]; groupRef: React.RefObject<THREE.Group | null> }) {
-  const tex = useMemo(() => mapTexture(role === "A" ? "left" : "right", false), [role]);
+function Half({ role, solved, groupRef, theme }: { role: Role; solved: number[]; groupRef: React.RefObject<THREE.Group | null>; theme: MapTheme }) {
+  const tex = useMemo(() => mapTexture(role === "A" ? "left" : "right", false, theme), [role, theme]);
   return (
     <group ref={groupRef}>
       <mesh>
         <planeGeometry args={[HALF_W, HALF_H]} />
         <meshStandardMaterial map={tex} roughness={0.85} side={THREE.DoubleSide} />
       </mesh>
-      {PUZZLES.map((p) => <Marker key={p.id} pos={p.markers[role]} solved={solved.includes(p.id)} />)}
+      {PUZZLES.map((p) => <Marker key={p.id} pos={p.markers[role]} solved={solved.includes(p.id)} theme={theme} />)}
     </group>
   );
 }
@@ -74,7 +74,7 @@ function Burst({ active }: { active: React.RefObject<number> }) {
   );
 }
 
-function Board({ role, solved, complete }: { role: Role; solved: number[]; complete: boolean }) {
+function Board({ role, solved, complete, theme }: { role: Role; solved: number[]; complete: boolean; theme: MapTheme }) {
   const mine = useRef<THREE.Group>(null);
   const theirs = useRef<THREE.Group>(null);
   const meet = useRef<THREE.Mesh>(null);
@@ -123,10 +123,10 @@ function Board({ role, solved, complete }: { role: Role; solved: number[]; compl
 
   return (
     <group rotation={[0, 0, 0]}>
-      <Half role={role} solved={solved} groupRef={mine} />
-      <Half role={other} solved={solved} groupRef={theirs} />
+      <Half role={role} solved={solved} groupRef={mine} theme={theme} />
+      <Half role={other} solved={solved} groupRef={theirs} theme={theme} />
       <group rotation={[-0.15, 0, 0]}>
-        <mesh geometry={thread}><meshBasicMaterial color={crimsonGlow} toneMapped={false} /></mesh>
+        <mesh geometry={thread}><meshBasicMaterial color={glow(theme.thread)} toneMapped={false} /></mesh>
         <mesh ref={meet} position={MEET} visible={false}>
           <sphereGeometry args={[0.16, 24, 24]} />
           <meshBasicMaterial color={goldGlow} toneMapped={false} />
@@ -137,12 +137,14 @@ function Board({ role, solved, complete }: { role: Role; solved: number[]; compl
   );
 }
 
-export default function GameScene({ role, solved, complete }: { role: Role; solved: number[]; complete: boolean }) {
+export default function GameScene({ role, solved, complete, themeId }: { role: Role; solved: number[]; complete: boolean; themeId: ThemeId }) {
+  const theme = THEMES[themeId];
   return (
     <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 5], fov: 45 }} data-testid="game-canvas">
+      <color attach="background" args={[theme.bg]} />
       <ambientLight intensity={1.1} />
       <directionalLight position={[2, 3, 4]} intensity={1.2} />
-      <Board role={role} solved={solved} complete={complete} />
+      <Board role={role} solved={solved} complete={complete} theme={theme} />
     </Canvas>
   );
 }

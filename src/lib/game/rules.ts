@@ -85,3 +85,38 @@ export function roleForJoiner(present: Role[]): JoinResult {
   if (present.length >= 2) return { ok: false, reason: "full" };
   return { ok: true, role: present[0] === "A" ? "B" : "A" };
 }
+
+// ---- Timer ----
+export const ROUND_SECONDS = 7 * 60;
+export const URGENT_SECONDS = 30;
+
+export function secondsLeft(startedAt: number | null, now: number, total = ROUND_SECONDS): number {
+  if (startedAt === null) return total;
+  return Math.max(0, total - Math.floor((now - startedAt) / 1000));
+}
+export function isUrgent(left: number): boolean {
+  return left > 0 && left <= URGENT_SECONDS;
+}
+export function formatClock(left: number): string {
+  return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+}
+/** Two clients may each have started the clock; the earliest start wins. */
+export function mergeStart(a: number | null, b: number | null): number | null {
+  if (a === null) return b;
+  if (b === null) return a;
+  return Math.min(a, b);
+}
+
+// ---- Map themes ----
+export type ThemeId = "parchment" | "midnight" | "sakura";
+export type MapTheme = {
+  id: ThemeId; name: string;
+  paper: string; grid: string; ink: string; label: string;
+  marker: string; solved: string; thread: string; bg: string;
+};
+export const THEMES: Record<ThemeId, MapTheme> = {
+  parchment: { id: "parchment", name: "Parchment", paper: "#efe4d4", grid: "rgba(90,10,26,0.25)", ink: "rgba(90,10,26,0.6)", label: "rgba(90,10,26,0.75)", marker: "#C8102E", solved: "#E8B86D", thread: "#C8102E", bg: "#120508" },
+  midnight: { id: "midnight", name: "Midnight", paper: "#14213d", grid: "rgba(232,184,109,0.18)", ink: "rgba(232,184,109,0.55)", label: "rgba(250,247,245,0.8)", marker: "#ff4d6d", solved: "#E8B86D", thread: "#ff2e4d", bg: "#05070f" },
+  sakura: { id: "sakura", name: "Sakura", paper: "#fbe3e8", grid: "rgba(90,10,26,0.15)", ink: "rgba(140,40,70,0.55)", label: "rgba(90,10,26,0.8)", marker: "#5A0A1A", solved: "#d4a017", thread: "#C8102E", bg: "#1a0810" },
+};
+export const THEME_IDS = Object.keys(THEMES) as ThemeId[];

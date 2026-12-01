@@ -31,3 +31,19 @@ describe("puzzles", () => {
     expect(allSolved([2, 0, 1])).toBe(true);
   });
 });
+
+import { secondsLeft, isUrgent, formatClock, mergeStart, ROUND_SECONDS } from "@/lib/game/rules";
+describe("timer", () => {
+  it("is full before the round starts", () => expect(secondsLeft(null, 999)).toBe(ROUND_SECONDS));
+  it("counts down and stops at zero", () => {
+    expect(secondsLeft(0, 10_000)).toBe(ROUND_SECONDS - 10);
+    expect(secondsLeft(0, 10_000_000)).toBe(0);
+  });
+  it("pulses only in the last 30 seconds", () => {
+    expect(isUrgent(31)).toBe(false);
+    expect(isUrgent(30)).toBe(true);
+    expect(isUrgent(0)).toBe(false);
+  });
+  it("formats as m:ss", () => expect(formatClock(65)).toBe("1:05"));
+  it("earliest start wins", () => expect(mergeStart(500, 300)).toBe(300));
+});

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { roleForJoiner, type Role } from "@/lib/game/rules";
+import { mergeStart, roleForJoiner, type Role, type ThemeId } from "@/lib/game/rules";
 
 export type RoomStatus =
   | "connecting" | "waiting" | "playing" | "partner-left"
@@ -17,6 +17,12 @@ export function useRoom(code: string, mode: "create" | "join", attempt: number) 
   const channelRef = useRef<RealtimeChannel | null>(null);
   const solvedRef = useRef<number[]>([]);
   solvedRef.current = solved;
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const startRef = useRef<number | null>(null);
+  startRef.current = startedAt;
+  const [theme, setThemeState] = useState<ThemeId>("parchment");
+  const themeRef = useRef<ThemeId>("parchment");
+  themeRef.current = theme;
 
   useEffect(() => {
     const me = crypto.randomUUID();
@@ -54,7 +60,9 @@ export function useRoom(code: string, mode: "create" | "join", attempt: number) 
       if (list.length >= 1) {
         if (!partnerHere) {
           // partner (re)joined: share progress so both halves agree
-          channel.send({ type: "broadcast", event: "state", payload: { solved: solvedRef.current } });
+          const start = startRef.current ?? Date.now();
+          startRef.current = start; setStartedAt(start);
+          channel.send({ type: "broadcast", event: "state", payload: { solved: solvedRef.current, startedAt: start, theme: themeRef.current } });
         }
         partnerHere = true; hadPartner = true; setStatus("playing");
       } else { partnerHere = false; setStatus(hadPartner ? "partner-left" : "waiting"); }
@@ -66,9 +74,14 @@ export function useRoom(code: string, mode: "create" | "join", attempt: number) 
         const id = (payload as { id: number }).id;
         setSolved((s) => (s.includes(id) ? s : [...s, id]));
       })
+      .on("broadcast", { event: "theme" }, ({ payload }) => setThemeState((payload as { theme: ThemeId }).theme))
       .on("broadcast", { event: "state" }, ({ payload }) => {
-        const incoming = (payload as { solved: number[] }).solved ?? [];
+        const p = payload as { solved?: number[]; startedAt?: number; theme?: ThemeId };
+        const incoming = p.solved ?? [];
         setSolved((s) => Array.from(new Set([...s, ...incoming])));
+        if (p.startedAt) setStartedAt((cur) => mergeStart(cur, p.startedAt ?? null));
+        // only the host's theme is authoritative on (re)join
+        if (p.theme && myRole === "B") setThemeState(p.theme);
       })
       .subscribe((st) => {
         if (!alive) return;
@@ -97,5 +110,10 @@ export function useRoom(code: string, mode: "create" | "join", attempt: number) 
     channelRef.current?.send({ type: "broadcast", event: "solve", payload: { id } });
   }, []);
 
-  return { status, role, solved, solve };
+  const setTheme = useCallback((t: ThemeId) => {
+    setThemeState(t);
+    channelRef.current?.send({ type: "broadcast", event: "theme", payload: { theme: t } });
+  }, []);
+
+  return { status, role, solved, solve, startedAt, theme, setTheme };
 }
